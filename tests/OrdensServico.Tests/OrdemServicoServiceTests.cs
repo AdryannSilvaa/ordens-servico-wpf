@@ -59,7 +59,7 @@ public class OrdemServicoServiceTests : IDisposable
         Assert.Equal(StatusOrdem.Entregue, o.Status);
         Assert.Equal(830m, o.Subtotal);
         Assert.Equal(800m, o.Total);
-        Assert.Equal(4, o.Historico.Count);
+        Assert.Equal(3, o.Historico.Count); // Aberta→Em andamento→Concluída→Entregue
         Assert.NotNull(o.EntregueEm);
 
         ResumoPainel resumo = await Servico().ResumoAsync();

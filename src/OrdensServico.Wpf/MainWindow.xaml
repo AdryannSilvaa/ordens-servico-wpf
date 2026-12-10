@@ -1,0 +1,297 @@
+<Window x:Class="OrdensServico.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:OrdensServico.Core.ViewModels;assembly=OrdensServico.Core"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="Ordens de Serviço" Height="760" Width="1280" MinWidth="1000" MinHeight="600"
+        Background="{StaticResource Fundo}" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI">
+
+    <DockPanel Margin="16">
+
+        <!-- Cabeçalho e painel de resumo -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock Text="🛠️ Ordens de Serviço" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+            <ItemsControl>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <Border Style="{StaticResource Cartao}" Margin="0,0,8,0" Padding="12,6">
+                    <StackPanel>
+                        <TextBlock Text="Abertas" Style="{StaticResource Rotulo}"/>
+                        <TextBlock Text="{Binding Resumo.Abertas}" FontSize="18" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Cartao}" Margin="0,0,8,0" Padding="12,6">
+                    <StackPanel>
+                        <TextBlock Text="Em andamento" Style="{StaticResource Rotulo}"/>
+                        <TextBlock Text="{Binding Resumo.EmAndamento}" FontSize="18" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Cartao}" Margin="0,0,8,0" Padding="12,6">
+                    <StackPanel>
+                        <TextBlock Text="Aguardando peça" Style="{StaticResource Rotulo}"/>
+                        <TextBlock Text="{Binding Resumo.AguardandoPeca}" FontSize="18" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Cartao}" Margin="0,0,8,0" Padding="12,6">
+                    <StackPanel>
+                        <TextBlock Text="Prontas para entrega" Style="{StaticResource Rotulo}"/>
+                        <TextBlock Text="{Binding Resumo.Concluidas}" FontSize="18" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Cartao}" Margin="0,0,8,0" Padding="12,6">
+                    <StackPanel>
+                        <TextBlock Text="Atrasadas" Style="{StaticResource Rotulo}"/>
+                        <TextBlock Text="{Binding Resumo.Atrasadas}" FontSize="18" FontWeight="SemiBold" Foreground="#D20F39"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Cartao}" Margin="0,0,8,0" Padding="12,6">
+                    <StackPanel>
+                        <TextBlock Text="Faturamento no mês" Style="{StaticResource Rotulo}"/>
+                        <TextBlock Text="{Binding Resumo.FaturamentoMes, StringFormat=C}" FontSize="18" FontWeight="SemiBold" Foreground="#40A02B"/>
+                    </StackPanel>
+                </Border>
+            </ItemsControl>
+        </StackPanel>
+
+        <!-- Barra de mensagens -->
+        <Border DockPanel.Dock="Bottom" CornerRadius="6" Padding="10,6" Margin="0,8,0,0"
+                Visibility="{Binding Mensagem, Converter={StaticResource NuloParaVisivel}}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="#E6F4EA"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding MensagemDeErro}" Value="True">
+                            <Setter Property="Background" Value="#FDECEC"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding Mensagem}" TextWrapping="Wrap"/>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Coluna esquerda: nova ordem, filtros e lista -->
+            <DockPanel Grid.Column="0">
+                <Expander DockPanel.Dock="Top" Header="➕ Nova ordem de serviço" Margin="0,0,0,12" IsExpanded="False">
+                    <Border Style="{StaticResource Cartao}" Margin="0,8,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Cliente*" Style="{StaticResource Rotulo}"/>
+                                <TextBox Text="{Binding NovoCliente, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Telefone" Style="{StaticResource Rotulo}"/>
+                                <TextBox Text="{Binding NovoTelefone, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Previsão de entrega" Style="{StaticResource Rotulo}"/>
+                                <DatePicker SelectedDate="{Binding NovaPrevisao}" Margin="0,2,0,8"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Equipamento*" Style="{StaticResource Rotulo}"/>
+                                <TextBox Text="{Binding NovoEquipamento, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Defeito relatado*" Style="{StaticResource Rotulo}"/>
+                                <TextBox Text="{Binding NovoDefeito, UpdateSourceTrigger=PropertyChanged}" Height="58"
+                                         TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+                                <Button Content="Abrir ordem" Style="{StaticResource BotaoPrimario}" HorizontalAlignment="Right"
+                                        Command="{Binding AbrirOrdemCommand}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Expander>
+
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBox Width="280" Margin="0,0,8,0" ToolTip="Buscar por número, cliente ou equipamento"
+                             Text="{Binding Busca, UpdateSourceTrigger=PropertyChanged, Delay=300}"/>
+                    <ComboBox Width="170" Margin="0,0,8,0" VerticalAlignment="Center"
+                              ItemsSource="{Binding OpcoesStatus}" SelectedItem="{Binding FiltroStatus}"/>
+                    <CheckBox Content="Mostrar entregues/canceladas" VerticalAlignment="Center"
+                              IsChecked="{Binding MostrarFinalizadas}"/>
+                </StackPanel>
+
+                <DataGrid ItemsSource="{Binding Ordens}" SelectedItem="{Binding Selecionada}"
+                          AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource Borda}"
+                          SelectionMode="Single" Background="White" RowHeight="30" BorderBrush="{StaticResource Borda}">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Atrasada}" Value="True">
+                                    <Setter Property="Background" Value="#FFF0F0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nº" Binding="{Binding Id}" Width="50"/>
+                        <DataGridTextColumn Header="Cliente" Binding="{Binding Cliente}" Width="*"/>
+                        <DataGridTextColumn Header="Equipamento" Binding="{Binding Equipamento}" Width="*"/>
+                        <DataGridTemplateColumn Header="Status" Width="130">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="10" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                            Background="{Binding Status, Converter={StaticResource StatusParaCor}}">
+                                        <TextBlock Text="{Binding StatusDescricao}" Foreground="White" FontSize="11"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Previsão" Binding="{Binding Previsao, StringFormat=d}" Width="90"/>
+                        <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat=C}" Width="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+
+            <!-- Coluna direita: detalhes da ordem selecionada -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Selecione uma ordem para ver os detalhes." Foreground="{StaticResource TextoSuave}"
+                               Margin="0,40,0,0" HorizontalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Detalhe}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <StackPanel Visibility="{Binding Detalhe, Converter={StaticResource NuloParaVisivel}}">
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <TextBlock FontSize="18" FontWeight="Bold">
+                                    <Run Text="OS nº"/>
+                                    <Run Text="{Binding Detalhe.Id, Mode=OneWay}"/>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Detalhe.Cliente.Nome}" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding Detalhe.Cliente.Telefone}" Style="{StaticResource Rotulo}"/>
+                                <TextBlock Text="{Binding Detalhe.Equipamento}" Margin="0,8,0,0"/>
+                                <TextBlock Text="{Binding Detalhe.DefeitoRelatado}" TextWrapping="Wrap" Style="{StaticResource Rotulo}"/>
+                                <TextBlock Margin="0,8,0,0">
+                                    <Run Text="Status:" Foreground="{StaticResource TextoSuave}"/>
+                                    <Run Text="{Binding Detalhe.Status, Mode=OneWay, Converter={StaticResource StatusParaTexto}}" FontWeight="SemiBold"/>
+                                </TextBlock>
+
+                                <TextBlock Text="Mudar status para:" Style="{StaticResource Rotulo}" Margin="0,10,0,4"/>
+                                <ItemsControl ItemsSource="{Binding ProximosStatus}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding Converter={StaticResource StatusParaTexto}}" Margin="0,0,8,4"
+                                                    Command="{Binding DataContext.MudarStatusCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <TextBlock Text="Diagnóstico" FontWeight="SemiBold"/>
+                                <TextBox Text="{Binding Diagnostico, UpdateSourceTrigger=PropertyChanged}" Height="60" TextWrapping="Wrap"
+                                         AcceptsReturn="True" IsEnabled="{Binding PodeEditar}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Desconto (R$)" Style="{StaticResource Rotulo}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox Width="100" Text="{Binding Desconto, StringFormat=N2}" IsEnabled="{Binding PodeEditar}" Margin="0,0,8,0"/>
+                                    <Button Content="Salvar" Command="{Binding SalvarDiagnosticoCommand}" IsEnabled="{Binding PodeEditar}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <TextBlock Text="Serviços e peças" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <DataGrid x:Name="GradeItens" ItemsSource="{Binding Itens}" AutoGenerateColumns="False" IsReadOnly="True"
+                                          HeadersVisibility="Column" MaxHeight="200" Background="White"
+                                          GridLinesVisibility="None" BorderBrush="{StaticResource Borda}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="60"/>
+                                        <DataGridTextColumn Header="Descrição" Binding="{Binding Descricao}" Width="*"/>
+                                        <DataGridTextColumn Header="Qtd" Binding="{Binding Quantidade}" Width="40"/>
+                                        <DataGridTextColumn Header="Valor" Binding="{Binding ValorUnitario, StringFormat=C}" Width="80"/>
+                                        <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat=C}" Width="80"/>
+                                        <DataGridTemplateColumn Width="36">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="✕" Padding="4,0" Margin="0" ToolTip="Remover item"
+                                                            Command="{Binding DataContext.RemoverItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}"
+                                                            IsEnabled="{Binding DataContext.PodeEditar, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <Grid Margin="0,8,0,0" IsEnabled="{Binding PodeEditar}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="90"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="50"/>
+                                        <ColumnDefinition Width="80"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" ItemsSource="{Binding TiposItem}" SelectedItem="{Binding NovoItemTipo}"
+                                              Margin="0,2,6,8" VerticalAlignment="Top"/>
+                                    <TextBox Grid.Column="1" Text="{Binding NovoItemDescricao, UpdateSourceTrigger=PropertyChanged}"
+                                             Margin="0,2,6,8" ToolTip="Descrição"/>
+                                    <TextBox Grid.Column="2" Text="{Binding NovoItemQuantidade}" Margin="0,2,6,8" ToolTip="Quantidade"/>
+                                    <TextBox Grid.Column="3" Text="{Binding NovoItemValor, StringFormat=N2}" Margin="0,2,6,8" ToolTip="Valor unitário"/>
+                                    <Button Grid.Column="4" Content="Adicionar" Command="{Binding AdicionarItemCommand}"
+                                            Margin="0,2,0,8" VerticalAlignment="Top"/>
+                                </Grid>
+
+                                <TextBlock HorizontalAlignment="Right" Margin="0,4,0,0">
+                                    <Run Text="Subtotal:" Foreground="{StaticResource TextoSuave}"/>
+                                    <Run Text="{Binding Detalhe.Subtotal, Mode=OneWay, StringFormat=C}"/>
+                                    <Run Text="   Total:" Foreground="{StaticResource TextoSuave}"/>
+                                    <Run Text="{Binding Detalhe.Total, Mode=OneWay, StringFormat=C}" FontWeight="Bold" FontSize="15"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <TextBlock Text="Histórico" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <ItemsControl ItemsSource="{Binding Historico}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Margin="0,2">
+                                                <Run Text="{Binding Data, Mode=OneWay, StringFormat=g}" Foreground="{StaticResource TextoSuave}"/>
+                                                <Run Text=" — "/>
+                                                <Run Text="{Binding De, Mode=OneWay, Converter={StaticResource StatusParaTexto}}"/>
+                                                <Run Text=" → "/>
+                                                <Run Text="{Binding Para, Mode=OneWay, Converter={StaticResource StatusParaTexto}}" FontWeight="SemiBold"/>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</Window>

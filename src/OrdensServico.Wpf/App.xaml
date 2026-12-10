@@ -1,0 +1,49 @@
+<Application x:Class="OrdensServico.Wpf.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:OrdensServico.Wpf">
+    <Application.Resources>
+        <SolidColorBrush x:Key="Primaria" Color="#1E66F5"/>
+        <SolidColorBrush x:Key="Fundo" Color="#F4F5F7"/>
+        <SolidColorBrush x:Key="Borda" Color="#DFE1E6"/>
+        <SolidColorBrush x:Key="TextoSuave" Color="#5E6C84"/>
+
+        <BooleanToVisibilityConverter x:Key="BoolParaVisivel"/>
+        <local:StatusParaTextoConverter x:Key="StatusParaTexto"/>
+        <local:StatusParaCorConverter x:Key="StatusParaCor"/>
+        <local:NuloParaVisivelConverter x:Key="NuloParaVisivel"/>
+
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Borda}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style x:Key="BotaoPrimario" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{StaticResource Primaria}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Margin" Value="0,2,0,8"/>
+        </Style>
+
+        <Style x:Key="Rotulo" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextoSuave}"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="Cartao" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Borda}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+    </Application.Resources>
+</Application>

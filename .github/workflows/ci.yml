@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Testes (regras de negócio e ViewModels)
+        run: dotnet test tests/OrdensServico.Tests/OrdensServico.Tests.csproj -c Release
+      - name: Publicar aplicativo WPF
+        run: dotnet publish src/OrdensServico.Wpf/OrdensServico.Wpf.csproj -c Release -r win-x64 --self-contained false -o publicado
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrdensServico-win-x64
+          path: publicado/
